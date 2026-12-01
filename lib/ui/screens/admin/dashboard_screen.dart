@@ -194,7 +194,7 @@ class _KpiGrid extends StatelessWidget {
     final profitPositive = summary.netProfit >= 0;
     final tiles = [
       _Kpi('Sales', rm(summary.revenue), Icons.payments_outlined,
-          '${summary.itemsSold} packs sold', scheme.primaryContainer, scheme.onPrimaryContainer),
+          '${summary.itemsSold} items sold', scheme.primaryContainer, scheme.onPrimaryContainer),
       _Kpi(
           // Without the Expenses module only gross profit can be calculated.
           Features.expenses ? 'Net profit' : 'Gross profit',
@@ -453,13 +453,13 @@ class _TopProducts extends StatelessWidget {
                     ]),
                     const SizedBox(height: 4),
                     Semantics(
-                      label: '${p.quantity} packs sold',
+                      label: '${p.quantity} sold',
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(4),
                         child: LinearProgressIndicator(value: p.revenue / max, minHeight: 6),
                       ),
                     ),
-                    Text('${p.quantity} packs', style: theme.textTheme.bodySmall),
+                    Text('${p.quantity} sold', style: theme.textTheme.bodySmall),
                   ],
                 ),
               ),

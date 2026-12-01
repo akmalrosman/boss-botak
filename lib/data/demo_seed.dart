@@ -18,8 +18,8 @@ class DemoSeed {
 
   static List<Product> products(DateTime now) => [
         Product(
-          id: 'p_otak_ori',
-          name: 'Otak-Otak Ikan Original',
+          id: 'p_otak',
+          name: 'Otak-Otak',
           category: 'Otak-Otak',
           unit: '10 pcs / pack',
           price: 12,
@@ -33,64 +33,21 @@ class DemoSeed {
           createdAt: now,
         ),
         Product(
-          id: 'p_otak_pedas',
-          name: 'Otak-Otak Pedas Berapi',
-          category: 'Otak-Otak',
-          unit: '10 pcs / pack',
-          price: 13,
-          cost: 7,
-          stock: 45,
-          lowStockThreshold: 15,
-          imageUrl: 'asset:otak_otak',
-          description:
-              'Our original recipe with extra chilli for those who like it hot. '
-              'Keep frozen at -18°C.',
-          createdAt: now,
-        ),
-        Product(
-          id: 'p_otak_party',
-          name: 'Otak-Otak Party Pack',
-          category: 'Otak-Otak',
-          unit: '50 pcs / pack',
-          price: 55,
-          cost: 31,
-          stock: 12,
-          lowStockThreshold: 5,
-          imageUrl: 'asset:otak_otak',
-          description: 'Big pack for open house, majlis and parties.',
-          createdAt: now,
-        ),
-        Product(
-          id: 'p_pepes_ikan',
-          name: 'Pepes Ikan Tenggiri',
-          category: 'Pepes',
-          unit: '5 pcs / pack',
-          price: 15,
-          cost: 8.5,
-          stock: 40,
-          lowStockThreshold: 10,
-          imageUrl: 'asset:pepes',
-          description:
-              'Wangi! Lemak! Padu! Mackerel pepes wrapped in banana leaf with '
-              'fragrant spices. Grill or steam 10-12 minutes from frozen.',
-          createdAt: now,
-        ),
-        Product(
           id: 'p_pepes_ayam',
           name: 'Pepes Ayam',
           category: 'Pepes',
-          unit: '5 pcs / pack',
-          price: 14,
-          cost: 7.8,
-          stock: 8,
-          lowStockThreshold: 10,
+          unit: '1 pc',
+          price: 0.5,
+          cost: 0.3, // placeholder - real cost not confirmed yet
+          stock: 40,
+          lowStockThreshold: 50,
           imageUrl: 'asset:pepes',
           description: 'Spiced chicken grilled in banana leaf parcels - a family favourite.',
           createdAt: now,
         ),
         Product(
           id: 'p_combo',
-          name: 'Combo Open House',
+          name: 'Combo Set',
           category: 'Combo',
           unit: '20 otak-otak + 10 pepes',
           price: 50,
@@ -138,7 +95,10 @@ class DemoSeed {
             productName: p.name,
             unitPrice: p.price,
             unitCost: p.cost,
-            quantity: 1 + rnd.nextInt(p.price > 40 ? 2 : 5),
+            // Cheap single pieces are bought in tens; packs in small numbers.
+            quantity: p.price < 1
+                ? 10 * (1 + rnd.nextInt(5))
+                : 1 + rnd.nextInt(p.price > 40 ? 2 : 5),
           ));
         }
         final subtotal = lines.fold(0.0, (s, i) => s + i.lineTotal);

@@ -82,12 +82,14 @@ class _LoginScreenState extends State<LoginScreen> {
     final header = Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(24, 32, 24, 32),
+      constraints: const BoxConstraints(minHeight: 320),
       decoration: const BoxDecoration(
         color: BrandColors.leafGreen,
         image: DecorationImage(
           image: AssetImage('assets/images/combo.jpg'),
           fit: BoxFit.cover,
-          opacity: 0.25,
+          // Darken the food photo so the white text stays readable.
+          colorFilter: ColorFilter.mode(Color(0x99000000), BlendMode.darken),
         ),
       ),
       child: SafeArea(
@@ -267,12 +269,22 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 children: [
                   header,
-                  Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 440),
-                        child: form,
+                  // Form sits on a rounded sheet that overlaps the photo.
+                  Transform.translate(
+                    offset: const Offset(0, -28),
+                    child: Container(
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.surface,
+                        borderRadius:
+                            const BorderRadius.vertical(top: Radius.circular(Radii.sheet)),
+                      ),
+                      padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 440),
+                          child: form,
+                        ),
                       ),
                     ),
                   ),

@@ -174,8 +174,8 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                   TextFormField(
                     controller: _unit,
                     decoration: const InputDecoration(
-                        labelText: 'Pack size', hintText: 'e.g. 10 pcs / pack'),
-                    validator: (v) => Validators.required(v, 'Pack size'),
+                        labelText: 'Sold as', hintText: 'e.g. 1 pc or 10 pcs / pack'),
+                    validator: (v) => Validators.required(v, 'Sold as'),
                   ),
                   const SizedBox(height: 12),
                   Row(children: [
@@ -193,7 +193,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                         controller: _cost,
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                         decoration: const InputDecoration(
-                            labelText: 'Cost per pack (RM)', helperText: 'For profit reports'),
+                            labelText: 'Cost per unit (RM)', helperText: 'For profit reports'),
                         validator: (v) => Validators.money(v, allowZero: true),
                       ),
                     ),
@@ -204,7 +204,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                       child: TextFormField(
                         controller: _stock,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(labelText: 'Stock (packs)'),
+                        decoration: const InputDecoration(labelText: 'Stock'),
                         validator: Validators.wholeNumber,
                       ),
                     ),

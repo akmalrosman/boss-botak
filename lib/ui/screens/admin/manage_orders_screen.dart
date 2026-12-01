@@ -5,6 +5,7 @@ import '../../../config/features.dart';
 import '../../../models/order.dart';
 import '../../../state/orders_controller.dart';
 import '../../widgets/common.dart';
+import '../../widgets/order_actions.dart';
 import '../../widgets/order_card.dart';
 import '../shared/order_detail_screen.dart';
 import 'admin_shell.dart';
@@ -43,6 +44,58 @@ class ManageOrdersScreen extends StatefulWidget {
 class _ManageOrdersScreenState extends State<ManageOrdersScreen> {
   _OrderFilter _filter = _OrderFilter.pending;
   String _query = '';
+
+  /// One tap moves the order to its next step, straight from the list.
+  List<Widget> _quickActions(BuildContext context, Order o) {
+    final next = o.status.next;
+    final label = nextStepLabel(o.status);
+    return [
+      if (o.awaitingVerification)
+        QuickActionButton(
+          label: 'Check receipt',
+          icon: Icons.fact_check_outlined,
+          onPressed: () async => Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => OrderDetailScreen(orderId: o.id),
+          )),
+        ),
+      if (o.status.isOpen && next != null && label != null)
+        QuickActionButton(
+          label: label,
+          icon: next.icon,
+          primary: !o.awaitingVerification,
+          onPressed: () => runWithFeedback(
+            context,
+            () => context.read<OrdersController>().setStatus(o.id, next),
+            success: '${o.code}: ${next.label}',
+          ),
+        ),
+    ];
+  }
+
+  Future<void> _confirmAll(List<Order> orders) async {
+    final ok = await confirmDialog(context,
+        title: 'Confirm ${orders.length} new orders?',
+        message: 'All of them will move to "Confirmed".',
+        confirmLabel: 'Confirm all');
+    if (!ok || !mounted) return;
+    final ctrl = context.read<OrdersController>();
+    var failed = 0;
+    for (final o in orders) {
+      try {
+        await ctrl.setStatus(o.id, OrderStatus.confirmed);
+      } catch (_) {
+        failed++;
+      }
+    }
+    if (!mounted) return;
+    showSnack(
+      context,
+      failed == 0
+          ? '${orders.length} orders confirmed'
+          : '${orders.length - failed} confirmed, $failed failed - please try again',
+      error: failed > 0,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -102,6 +155,19 @@ class _ManageOrdersScreenState extends State<ManageOrdersScreen> {
                 ),
             ]),
           ),
+          if (_filter == _OrderFilter.pending && list.length > 1)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: QuickActionButton(
+                  label: 'Confirm all ${list.length}',
+                  icon: Icons.done_all,
+                  primary: false,
+                  onPressed: () => _confirmAll(list),
+                ),
+              ),
+            ),
           Expanded(
             child: RefreshIndicator(
               onRefresh: ctrl.refresh,
@@ -124,6 +190,7 @@ class _ManageOrdersScreenState extends State<ManageOrdersScreen> {
                         child: OrderCard(
                           order: list[i],
                           showCustomer: true,
+                          actions: _quickActions(context, list[i]),
                           onTap: () => Navigator.of(context).push(MaterialPageRoute(
                             builder: (_) => OrderDetailScreen(orderId: list[i].id),
                           )),

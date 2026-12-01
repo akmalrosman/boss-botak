@@ -5,35 +5,10 @@ import 'package:provider/provider.dart';
 import '../../data/backend.dart';
 import '../../models/order.dart';
 
-/// Asks whether to take a photo or pick from the gallery, then returns a
-/// compressed image (receipts are kept small: max ~1280 px, JPEG 70%).
-Future<XFile?> pickReceiptImage(BuildContext context) async {
-  final source = await showModalBottomSheet<ImageSource>(
-    context: context,
-    showDragHandle: true,
-    builder: (ctx) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ListTile(
-            leading: const Icon(Icons.photo_library_outlined),
-            title: const Text('Choose screenshot / photo'),
-            subtitle: const Text('e.g. the receipt screenshot from your banking app'),
-            onTap: () => Navigator.pop(ctx, ImageSource.gallery),
-          ),
-          ListTile(
-            leading: const Icon(Icons.photo_camera_outlined),
-            title: const Text('Take a photo'),
-            onTap: () => Navigator.pop(ctx, ImageSource.camera),
-          ),
-          const SizedBox(height: 8),
-        ],
-      ),
-    ),
-  );
-  if (source == null) return null;
-  return ImagePicker().pickImage(source: source, maxWidth: 1280, imageQuality: 70);
-}
+/// Opens the gallery (or camera) straight away and returns a compressed
+/// image (receipts are kept small: max ~1280 px, JPEG 70%).
+Future<XFile?> pickReceiptImage(ImageSource source) =>
+    ImagePicker().pickImage(source: source, maxWidth: 1280, imageQuality: 70);
 
 /// Shows the DuitNow receipt attached to an order. Tap to view full screen.
 class ReceiptImage extends StatefulWidget {

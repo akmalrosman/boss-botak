@@ -26,7 +26,7 @@ class LocalCache {
   // ----- settings -----
   ThemeMode get themeMode => ThemeMode.values.firstWhere(
         (m) => m.name == _prefs.getString(_kTheme),
-        orElse: () => ThemeMode.system,
+        orElse: () => ThemeMode.light, // bright look by default; System/Dark in Profile
       );
   Future<void> setThemeMode(ThemeMode mode) =>
       _prefs.setString(_kTheme, mode.name);
@@ -75,6 +75,22 @@ class LocalCache {
       return [];
     }
   }
+
+  // ----- remembered checkout choices (fewer taps on the next order) -----
+  static String _kCheckout(String userId) => 'checkout.$userId';
+
+  Map<String, String> loadCheckoutPrefs(String userId) {
+    final raw = _prefs.getString(_kCheckout(userId));
+    if (raw == null) return {};
+    try {
+      return Map<String, String>.from(jsonDecode(raw) as Map);
+    } catch (_) {
+      return {};
+    }
+  }
+
+  Future<void> saveCheckoutPrefs(String userId, Map<String, String> values) =>
+      _prefs.setString(_kCheckout(userId), jsonEncode({...loadCheckoutPrefs(userId), ...values}));
 
   Future<void> saveOrders(String userId, List<Order> orders) async {
     await _prefs.setString(

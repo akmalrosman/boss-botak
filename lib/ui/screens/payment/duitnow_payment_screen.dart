@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
@@ -39,10 +40,10 @@ class _DuitNowPaymentScreenState extends State<DuitNowPaymentScreen> {
       'DEMO-DUITNOW-QR|MERCHANT=${ShopConfig.name.toUpperCase()}|REF=${o.code}'
       '|AMOUNT=${o.total.toStringAsFixed(2)}|CURRENCY=MYR';
 
-  Future<void> _pick() async {
+  Future<void> _pick([ImageSource source = ImageSource.gallery]) async {
     setState(() => _picking = true);
     try {
-      final file = await pickReceiptImage(context);
+      final file = await pickReceiptImage(source);
       if (file == null) return;
       final bytes = await file.readAsBytes();
       setState(() {
@@ -83,6 +84,19 @@ class _DuitNowPaymentScreenState extends State<DuitNowPaymentScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Pay with DuitNow QR')),
+      // Always-visible Submit once a receipt is chosen - no scrolling needed.
+      bottomNavigationBar: submitted || _receipt == null
+          ? null
+          : SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                child: LoadingButton(
+                  label: 'Submit receipt',
+                  icon: Icons.send_outlined,
+                  onPressed: _submit,
+                ),
+              ),
+            ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -189,21 +203,22 @@ class _DuitNowPaymentScreenState extends State<DuitNowPaymentScreen> {
                         ),
                         const SizedBox(height: 8),
                       ],
-                      OutlinedButton.icon(
-                        onPressed: _picking ? null : _pick,
+                      (_receipt == null ? FilledButton.tonalIcon : OutlinedButton.icon)(
+                        onPressed: _picking ? null : () => _pick(),
                         icon: _picking
                             ? const SizedBox.square(
                                 dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
                             : Icon(_receipt == null ? Icons.upload_file : Icons.swap_horiz),
-                        label: Text(_receipt == null ? 'Choose receipt image' : 'Choose a different image'),
+                        label: Text(_receipt == null
+                            ? 'Upload receipt screenshot'
+                            : 'Choose a different image'),
                       ),
-                      const SizedBox(height: 12),
-                      LoadingButton(
-                        label: 'Submit receipt',
-                        icon: Icons.send_outlined,
-                        onPressed: _receipt == null ? null : _submit,
+                      TextButton.icon(
+                        onPressed: _picking ? null : () => _pick(ImageSource.camera),
+                        icon: const Icon(Icons.photo_camera_outlined),
+                        label: const Text('Take a photo instead'),
                       ),
-                      const SizedBox(height: 32),
+                      const SizedBox(height: 24),
                     ],
                   ),
           ),

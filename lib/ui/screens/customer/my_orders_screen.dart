@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../state/orders_controller.dart';
 import '../../widgets/adaptive_nav.dart';
 import '../../widgets/common.dart';
+import '../../widgets/order_actions.dart';
 import '../../widgets/order_card.dart';
 import '../shared/order_detail_screen.dart';
 
@@ -72,6 +73,25 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                       itemBuilder: (context, i) => ContentWidth(
                         child: OrderCard(
                           order: list[i],
+                          actions: [
+                            if (list[i].canPay)
+                              QuickActionButton(
+                                label: 'Pay now',
+                                icon: list[i].paymentMethod.icon,
+                                onPressed: () async => openPayment(context, list[i]),
+                              ),
+                            if (!list[i].status.isOpen)
+                              QuickActionButton(
+                                label: 'Order again',
+                                icon: Icons.replay,
+                                primary: false,
+                                onPressed: () async {
+                                  if (orderAgain(context, list[i])) {
+                                    context.read<ShellNavigator>().go(1);
+                                  }
+                                },
+                              ),
+                          ],
                           onTap: () => Navigator.of(context).push(MaterialPageRoute(
                             builder: (_) => OrderDetailScreen(orderId: list[i].id),
                           )),

@@ -29,54 +29,10 @@ class _InventoryScreenState extends State<InventoryScreen> {
   }
 
   Future<void> _restock(Product p) async {
-    final ctrl = TextEditingController(text: '10');
     final delta = await showDialog<int>(
       context: context,
-      builder: (ctx) {
-        var adding = true;
-        return StatefulBuilder(
-          builder: (ctx, setLocal) => AlertDialog(
-            title: Text('Update stock - ${p.name}'),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text('Current stock: ${p.stock}'),
-                const SizedBox(height: 12),
-                SegmentedButton<bool>(
-                  segments: const [
-                    ButtonSegment(value: true, label: Text('Add'), icon: Icon(Icons.add)),
-                    ButtonSegment(value: false, label: Text('Remove'), icon: Icon(Icons.remove)),
-                  ],
-                  selected: {adding},
-                  onSelectionChanged: (s) => setLocal(() => adding = s.first),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: ctrl,
-                  autofocus: true,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                    labelText: adding ? 'Packs produced / received' : 'Packs damaged / used',
-                  ),
-                ),
-              ],
-            ),
-            actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-              FilledButton(
-                onPressed: () {
-                  final n = int.tryParse(ctrl.text.trim());
-                  if (n == null || n <= 0) return;
-                  Navigator.pop(ctx, adding ? n : -n);
-                },
-                child: const Text('Save'),
-              ),
-            ],
-          ),
-        );
-      },
+      builder: (_) => _RestockDialog(product: p),
     );
-    ctrl.dispose();
     if (delta == null || !mounted) return;
     await runWithFeedback(
       context,
@@ -304,5 +260,68 @@ class _Tag extends StatelessWidget {
       const SizedBox(width: 4),
       Text(text, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: c)),
     ]);
+  }
+}
+
+/// Owns its text controller so it is disposed only after the dialog closes.
+class _RestockDialog extends StatefulWidget {
+  const _RestockDialog({required this.product});
+  final Product product;
+
+  @override
+  State<_RestockDialog> createState() => _RestockDialogState();
+}
+
+class _RestockDialogState extends State<_RestockDialog> {
+  final _ctrl = TextEditingController(text: '10');
+  bool _adding = true;
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = widget.product;
+    return AlertDialog(
+      title: Text('Update stock - ${p.name}'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('Current stock: ${p.stock}'),
+          const SizedBox(height: 12),
+          SegmentedButton<bool>(
+            segments: const [
+              ButtonSegment(value: true, label: Text('Add'), icon: Icon(Icons.add)),
+              ButtonSegment(value: false, label: Text('Remove'), icon: Icon(Icons.remove)),
+            ],
+            selected: {_adding},
+            onSelectionChanged: (s) => setState(() => _adding = s.first),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _ctrl,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              labelText: _adding ? 'Quantity produced / received' : 'Quantity damaged / used',
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        FilledButton(
+          onPressed: () {
+            final n = int.tryParse(_ctrl.text.trim());
+            if (n == null || n <= 0) return;
+            Navigator.pop(context, _adding ? n : -n);
+          },
+          child: const Text('Save'),
+        ),
+      ],
+    );
   }
 }

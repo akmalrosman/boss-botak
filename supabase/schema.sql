@@ -469,17 +469,11 @@ create policy "receipts: read own or admin" on storage.objects
 -- Placeholder prices - change them in the app (Inventory) to the real ones.
 insert into public.products (name, category, unit, price, cost, stock, low_stock_threshold, image_url, description)
 select * from (values
-  ('Otak-Otak Ikan Original', 'Otak-Otak', '10 pcs / pack', 12.00, 6.50, 80, 15, 'asset:otak_otak',
+  ('Otak-Otak', 'Otak-Otak', '10 pcs / pack', 12.00, 6.50, 80, 15, 'asset:otak_otak',
    'Lembut! Berperisa! Spicy fish paste wrapped in leaf strips, Johor style. Frozen - grill, pan-fry or air-fry for 8-10 minutes.'),
-  ('Otak-Otak Pedas Berapi', 'Otak-Otak', '10 pcs / pack', 13.00, 7.00, 45, 15, 'asset:otak_otak',
-   'Our original recipe with extra chilli for those who like it hot.'),
-  ('Otak-Otak Party Pack', 'Otak-Otak', '50 pcs / pack', 55.00, 31.00, 12, 5, 'asset:otak_otak',
-   'Big pack for open house, majlis and parties.'),
-  ('Pepes Ikan Tenggiri', 'Pepes', '5 pcs / pack', 15.00, 8.50, 40, 10, 'asset:pepes',
-   'Wangi! Lemak! Padu! Mackerel pepes wrapped in banana leaf with fragrant spices.'),
-  ('Pepes Ayam', 'Pepes', '5 pcs / pack', 14.00, 7.80, 8, 10, 'asset:pepes',
+  ('Pepes Ayam', 'Pepes', '1 pc', 0.50, 0.30, 40, 50, 'asset:pepes',
    'Spiced chicken grilled in banana leaf parcels - a family favourite.'),
-  ('Combo Open House', 'Combo', '20 otak-otak + 10 pepes', 50.00, 28.00, 15, 5, 'asset:combo',
+  ('Combo Set', 'Combo', '20 otak-otak + 10 pepes', 50.00, 28.00, 15, 5, 'asset:combo',
    'Khas untuk open house! The best of both.')
 ) as v(name, category, unit, price, cost, stock, low_stock_threshold, image_url, description)
 where not exists (select 1 from public.products);

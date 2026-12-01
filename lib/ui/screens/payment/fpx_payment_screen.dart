@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../../../config/shop_config.dart';
 import '../../../core/format.dart';
 import '../../../data/backend.dart';
+import '../../../data/local_cache.dart';
+import '../../../state/session_controller.dart';
 import '../../../models/order.dart';
 import '../../../state/orders_controller.dart';
 import '../../widgets/common.dart';
@@ -45,12 +47,24 @@ class FpxPaymentScreen extends StatefulWidget {
 class _FpxPaymentScreenState extends State<FpxPaymentScreen> {
   _Step _step = _Step.chooseBank;
   String? _bank;
+
+  @override
+  void initState() {
+    super.initState();
+    // Pre-select the bank used last time.
+    final userId = context.read<SessionController>().user?.id;
+    final last = userId == null ? null : context.read<LocalCache>().loadCheckoutPrefs(userId)['bank'];
+    if (fpxBanks.contains(last)) _bank = last;
+  }
   bool _processing = false;
 
   Future<void> _approve() async {
     setState(() => _processing = true);
     try {
+      final userId = context.read<SessionController>().user?.id;
+      final cache = context.read<LocalCache>();
       await context.read<OrdersController>().payWithFpx(widget.orderId, _bank!);
+      if (userId != null) cache.saveCheckoutPrefs(userId, {'bank': _bank!});
       if (mounted) setState(() => _step = _Step.success);
     } on AppException catch (e) {
       if (mounted) showSnack(context, e.message, error: true);
@@ -93,6 +107,20 @@ class _FpxPaymentScreenState extends State<FpxPaymentScreen> {
           padding: const EdgeInsets.all(16),
           children: [ContentWidth(maxWidth: 560, child: body)],
         ),
+        // Sticky button: no scrolling past the bank list.
+        bottomNavigationBar: _step == _Step.chooseBank && order.canPay
+            ? SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                  child: FilledButton.icon(
+                    onPressed:
+                        _bank == null ? null : () => setState(() => _step = _Step.bankPage),
+                    icon: const Icon(Icons.lock_outline),
+                    label: Text(_bank == null ? 'Choose a bank to continue' : 'Proceed to $_bank'),
+                  ),
+                ),
+              )
+            : null,
       ),
     );
   }
@@ -147,12 +175,6 @@ class _FpxPaymentScreenState extends State<FpxPaymentScreen> {
           ),
         ),
         const SizedBox(height: 16),
-        FilledButton.icon(
-          onPressed: _bank == null ? null : () => setState(() => _step = _Step.bankPage),
-          icon: const Icon(Icons.lock_outline),
-          label: Text(_bank == null ? 'Choose a bank to continue' : 'Proceed to $_bank'),
-        ),
-        const SizedBox(height: 8),
         Text(
           'Prototype: this is a simulated FPX flow. No real bank account is charged.',
           textAlign: TextAlign.center,

@@ -30,10 +30,10 @@ void main() {
 
   test('placing an order uses catalogue prices and reduces stock', () async {
     await backend.signIn(email: DemoSeed.customerEmail, password: DemoSeed.customerPassword);
-    final before = (await backend.fetchProducts()).firstWhere((p) => p.id == 'p_pepes_ikan');
+    final before = (await backend.fetchProducts()).firstWhere((p) => p.id == 'p_pepes_ayam');
 
     final order = await backend.placeOrder(const OrderDraft(
-      lines: {'p_pepes_ikan': 3},
+      lines: {'p_pepes_ayam': 3},
       fulfilment: Fulfilment.pickup,
       paymentMethod: PaymentMethod.duitnow,
     ));
@@ -41,8 +41,16 @@ void main() {
     expect(order.subtotal, before.price * 3);
     expect(order.status, OrderStatus.pending);
     expect(order.customerName, 'Aisyah Rahman');
-    final after = (await backend.fetchProducts()).firstWhere((p) => p.id == 'p_pepes_ikan');
+    final after = (await backend.fetchProducts()).firstWhere((p) => p.id == 'p_pepes_ayam');
     expect(after.stock, before.stock - 3);
+  });
+
+  test('catalogue has exactly three products and pepes ayam is RM0.50 each', () async {
+    final products = await backend.fetchProducts();
+    expect(products.map((p) => p.name).toSet(), {'Otak-Otak', 'Pepes Ayam', 'Combo Set'});
+    final pepes = products.firstWhere((p) => p.name == 'Pepes Ayam');
+    expect(pepes.price, 0.5);
+    expect(pepes.unit, '1 pc');
   });
 
   test('cannot order more than available stock', () async {
@@ -61,7 +69,7 @@ void main() {
     await backend.signIn(email: DemoSeed.customerEmail, password: DemoSeed.customerPassword);
     await expectLater(
       () => backend.placeOrder(const OrderDraft(
-        lines: {'p_otak_ori': 1},
+        lines: {'p_otak': 1},
         fulfilment: Fulfilment.delivery,
         paymentMethod: PaymentMethod.duitnow,
         address: 'Johor Bahru',
@@ -71,7 +79,7 @@ void main() {
       throwsA(isA<AppException>()),
     );
     final ok = await backend.placeOrder(const OrderDraft(
-      lines: {'p_otak_ori': 1},
+      lines: {'p_otak': 1},
       fulfilment: Fulfilment.delivery,
       paymentMethod: PaymentMethod.duitnow,
       address: 'Near the kitchen',
@@ -86,7 +94,7 @@ void main() {
     await backend.signIn(email: DemoSeed.customerEmail, password: DemoSeed.customerPassword);
     await expectLater(() => backend.fetchExpenses(), throwsA(isA<AppException>()));
     final order = await backend.placeOrder(const OrderDraft(
-      lines: {'p_otak_ori': 1},
+      lines: {'p_otak': 1},
       fulfilment: Fulfilment.pickup,
       paymentMethod: PaymentMethod.duitnow,
     ));
@@ -121,7 +129,7 @@ void main() {
 
   group('Payments', () {
     Future<Order> newOrder() => backend.placeOrder(const OrderDraft(
-          lines: {'p_otak_ori': 2},
+          lines: {'p_otak': 2},
           fulfilment: Fulfilment.pickup,
           paymentMethod: PaymentMethod.duitnow,
         ));
@@ -167,5 +175,15 @@ void main() {
       // Cannot pay twice.
       await expectLater(() => backend.payWithFpxSandbox(order.id, 'CIMB Clicks'), throwsA(isA<AppException>()));
     });
+  });
+
+  test('checkout choices are remembered per user and merged', () async {
+    final cache = LocalCache(await SharedPreferences.getInstance());
+    expect(cache.loadCheckoutPrefs('u1'), isEmpty);
+    await cache.saveCheckoutPrefs('u1', {'fulfilment': 'delivery', 'payment': 'fpx'});
+    await cache.saveCheckoutPrefs('u1', {'bank': 'Maybank2u'});
+    expect(cache.loadCheckoutPrefs('u1'),
+        {'fulfilment': 'delivery', 'payment': 'fpx', 'bank': 'Maybank2u'});
+    expect(cache.loadCheckoutPrefs('u2'), isEmpty);
   });
 }

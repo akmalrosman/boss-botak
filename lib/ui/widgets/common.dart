@@ -210,6 +210,8 @@ class QuantityStepper extends StatelessWidget {
     this.max = 999,
     this.min = 0,
     this.label = 'Quantity',
+    this.accent = false,
+    this.dense = false,
   });
 
   final int value;
@@ -218,40 +220,162 @@ class QuantityStepper extends StatelessWidget {
   final String label;
   final ValueChanged<int> onChanged;
 
+  /// Filled with the brand colour (used on product cards).
+  final bool accent;
+  final bool dense;
+
+  /// Lets the customer type a number instead of tapping + many times
+  /// (useful for items sold per piece, e.g. 50 x pepes).
+  Future<void> _type(BuildContext context) async {
+    final result = await showDialog<int>(
+      context: context,
+      builder: (_) => _QuantityDialog(label: label, initial: value, max: max),
+    );
+    if (result != null) onChanged(result);
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final bg = accent ? scheme.primary : scheme.surfaceContainerHigh;
+    final fg = accent ? scheme.onPrimary : scheme.onSurface;
+    final size = dense ? 34.0 : 44.0;
+
+    Widget button(IconData icon, String tip, VoidCallback? onTap) => IconButton(
+          tooltip: tip,
+          onPressed: onTap,
+          icon: Icon(icon, size: dense ? 18 : 20),
+          color: fg,
+          disabledColor: fg.withValues(alpha: 0.35),
+          // Compact version fits inside product cards next to the price.
+          style: IconButton.styleFrom(
+            minimumSize: Size(size, size),
+            fixedSize: Size(size, size),
+            padding: EdgeInsets.zero,
+            tapTargetSize:
+                dense ? MaterialTapTargetSize.shrinkWrap : MaterialTapTargetSize.padded,
+          ),
+        );
+
     return Semantics(
       label: '$label $value',
       child: Container(
-        decoration: BoxDecoration(
-          border: Border.all(color: scheme.outlineVariant),
-          borderRadius: BorderRadius.circular(24),
-        ),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            IconButton(
-              tooltip: 'Decrease $label',
-              visualDensity: VisualDensity.compact,
-              onPressed: value > min ? () => onChanged(value - 1) : null,
-              icon: Icon(value <= 1 && min == 0 ? Icons.delete_outline : Icons.remove),
+            button(value <= 1 && min == 0 ? Icons.delete_outline : Icons.remove, 'Decrease $label',
+                value > min ? () => onChanged(value - 1) : null),
+            InkWell(
+              customBorder: const StadiumBorder(),
+              onTap: max > 0 ? () => _type(context) : null,
+              child: Tooltip(
+                message: 'Type a quantity',
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minWidth: dense ? 22 : 28),
+                  // Fixed height + widthFactor so it never stretches to fill a bar.
+                  child: SizedBox(
+                    height: size,
+                    child: Center(
+                      widthFactor: 1,
+                      child: Text('$value',
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleMedium
+                            ?.copyWith(color: fg, fontWeight: FontWeight.w800)),
+                    ),
+                  ),
+                ),
+              ),
             ),
-            ConstrainedBox(
-              constraints: const BoxConstraints(minWidth: 28),
-              child: Text('$value',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleMedium),
-            ),
-            IconButton(
-              tooltip: 'Increase $label',
-              visualDensity: VisualDensity.compact,
-              onPressed: value < max ? () => onChanged(value + 1) : null,
-              icon: const Icon(Icons.add),
-            ),
+            button(Icons.add, 'Increase $label', value < max ? () => onChanged(value + 1) : null),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Owns its text controller so it is disposed only after the dialog closes.
+class _QuantityDialog extends StatefulWidget {
+  const _QuantityDialog({required this.label, required this.initial, required this.max});
+  final String label;
+  final int initial;
+  final int max;
+
+  @override
+  State<_QuantityDialog> createState() => _QuantityDialogState();
+}
+
+class _QuantityDialogState extends State<_QuantityDialog> {
+  late final _ctrl = TextEditingController(text: '${widget.initial}');
+  String? _error;
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final n = int.tryParse(_ctrl.text.trim());
+    if (n == null || n < 1 || n > widget.max) {
+      setState(() => _error = 'Enter 1 to ${widget.max}');
+      return;
+    }
+    Navigator.pop(context, n);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.label),
+      content: TextField(
+        controller: _ctrl,
+        autofocus: true,
+        keyboardType: TextInputType.number,
+        onSubmitted: (_) => _submit(),
+        decoration: InputDecoration(
+          labelText: 'Quantity',
+          helperText: '${widget.max} available',
+          errorText: _error,
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        FilledButton(onPressed: _submit, child: const Text('OK')),
+      ],
+    );
+  }
+}
+
+/// Title + optional "see all" style action used for home-page sections.
+class SectionHeader extends StatelessWidget {
+  const SectionHeader(this.title, {super.key, this.subtitle, this.trailing});
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
+      child: Row(children: [
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title, style: theme.textTheme.titleLarge),
+              if (subtitle != null)
+                Text(subtitle!,
+                    style: theme.textTheme.bodySmall
+                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            ]),
+          ),
+        ),
+        ?trailing,
+      ]),
     );
   }
 }
