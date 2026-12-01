@@ -1,23 +1,5 @@
 # Boss Botak
 
-Flutter app for **Boss Botak**, a small business selling frozen **otak-otak** and **pepes** that
-currently takes orders by hand through WhatsApp.
-BIM30603 Mobile Application Development, final group project.
-
-## Features
-
-| Customer | Owner (Boss) |
-|---|---|
-| Browse and search products | Dashboard: sales, gross profit, best sellers |
-| Cart and checkout (pickup or delivery) | Manage orders and update their status |
-| Delivery fee by distance (GPS + OpenStreetMap) | Approve or reject DuitNow receipts |
-| Pay by DuitNow QR or FPX | Manage products and stock, low-stock alerts |
-| Track orders, PDF invoice | PDF invoice, contact customers |
-
-DuitNow QR and FPX are **prototypes**: no real payment is made.
-
-**Built with:** Flutter, Supabase (PostgreSQL, Auth, Storage), Provider
-
 ## Install on a new laptop (Windows)
 
 ### 1. Download the project
@@ -63,28 +45,3 @@ Plain `flutter run` (or **F5**) starts **Demo mode** with sample data on the dev
 | Cannot find the `--dart-define-from-file` file | Create `env/env.json` (step 2) |
 | `Repository not found` | Ask to be added as a collaborator |
 | Strange build errors | `flutter clean`, then `flutter pub get` |
-
-## New Supabase project (only once)
-
-Skip this if you use the team's existing project.
-
-1. Create a project and run all of `supabase/schema.sql` in the **SQL Editor**.
-2. Turn off **Confirm email** under **Authentication → Sign In / Providers**.
-3. Register the owner in the app, then run:
-   ```sql
-   update public.profiles set role = 'admin' where email = 'owner@example.com' returning email, role;
-   ```
-
-## Build the APK
-
-```powershell
-flutter build apk --release --dart-define-from-file=env/env.json
-```
-
-Output: `build/app/outputs/flutter-apk/app-release.apk`
-
-## Tests
-
-```powershell
-flutter test
-```
