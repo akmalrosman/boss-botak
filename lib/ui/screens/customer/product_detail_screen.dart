@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../config/shop_config.dart';
 import '../../../core/format.dart';
 import '../../../core/theme.dart';
 import '../../../models/product.dart';
@@ -77,6 +78,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           ]),
         );
 
+    final frozen = ShopConfig.frozenCategories.contains(product.category);
+
     final stockColor =
         product.isOutOfStock || product.isLowStock ? scheme.error : BrandColors.success;
 
@@ -101,7 +104,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           const SizedBox(height: 14),
           Wrap(spacing: 8, runSpacing: 8, children: [
             chip(Icons.category_outlined, product.category),
-            chip(Icons.ac_unit, 'Frozen'),
+            if (frozen) chip(Icons.ac_unit, 'Frozen'),
             Semantics(
               liveRegion: true,
               child: chip(
@@ -121,12 +124,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           Text(product.description.isEmpty ? 'Homemade by Boss Botak.' : product.description,
               style: theme.textTheme.bodyLarge?.copyWith(height: 1.45)),
           const SizedBox(height: 22),
-          Text('Cooking & storage', style: theme.textTheme.titleMedium),
+          Text(frozen ? 'Cooking & storage' : 'Storage', style: theme.textTheme.titleMedium),
           const SizedBox(height: 12),
-          tip(Icons.kitchen_outlined, 'Keep frozen at -18°C',
-              'Best within 3 months. Do not refreeze after thawing.'),
-          tip(Icons.outdoor_grill_outlined, 'Grill, steam or air-fry from frozen',
-              'About 8-12 minutes until hot and fragrant.'),
+          if (frozen) ...[
+            tip(Icons.kitchen_outlined, 'Keep frozen at -18°C',
+                'Best within 3 months. Do not refreeze after thawing.'),
+            tip(Icons.outdoor_grill_outlined, 'Grill, steam or air-fry from frozen',
+                'About 8-12 minutes until hot and fragrant.'),
+          ] else
+            tip(Icons.inventory_2_outlined, 'Keep in a cool, dry place',
+                'Close the container tightly after opening to keep it fresh.'),
           if (inCart > 0)
             Text('You already have $inCart in your cart.',
                 style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),

@@ -466,16 +466,34 @@ create policy "receipts: read own or admin" on storage.objects
          and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
 
 -- ------------------------------------------------------------ sample data
--- Placeholder prices - change them in the app (Inventory) to the real ones.
-insert into public.products (name, category, unit, price, cost, stock, low_stock_threshold, image_url, description)
+-- Boss Botak menu. Costs are placeholders (about 60% of price); items with
+-- price 0 are hidden until the owner sets a price in the app (Inventory).
+insert into public.products
+  (name, category, unit, price, cost, stock, low_stock_threshold, image_url, description, is_active)
 select * from (values
-  ('Otak-Otak', 'Otak-Otak', '10 pcs / pack', 12.00, 6.50, 80, 15, 'asset:otak_otak',
-   'Lembut! Berperisa! Spicy fish paste wrapped in leaf strips, Johor style. Frozen - grill, pan-fry or air-fry for 8-10 minutes.'),
-  ('Pepes Ayam', 'Pepes', '1 pc', 0.50, 0.30, 40, 50, 'asset:pepes',
-   'Spiced chicken grilled in banana leaf parcels - a family favourite.'),
-  ('Combo Set', 'Combo', '20 otak-otak + 10 pepes', 50.00, 28.00, 15, 5, 'asset:combo',
-   'Khas untuk open house! The best of both.')
-) as v(name, category, unit, price, cost, stock, low_stock_threshold, image_url, description)
+  ('Otak-Otak Ikan Original', 'Otak-Otak', '10 pcs / pack', 12.00, 6.50, 80, 15, 'asset:otak_otak', 'Lembut! Berperisa! Spicy fish paste wrapped in leaf strips, Johor style. Frozen - grill, pan-fry or air-fry for 8-10 minutes.', true),
+  ('Pepes Ayam', 'Pepes', '1 pc', 0.50, 0.30, 40, 50, 'asset:pepes', 'Spiced chicken grilled in banana leaf parcels - a family favourite.', true),
+  ('Combo Set', 'Combo', '20 otak-otak + 10 pepes', 50.00, 28.00, 15, 5, 'asset:combo', 'Khas untuk open house! The best of both - sesuai untuk tetamu & keluarga tersayang.', true),
+  ('Pisang Salai', 'Snacks', '1 container', 10.00, 6.00, 30, 8, 'asset:pisang_salai', 'Smoked banana - chewy and naturally sweet. Packed in a sealed container.', true),
+  ('Bahulu Gulung Sedap', 'Cakes', '1 roll', 6.00, 3.60, 20, 5, 'asset:bahulu_gulung', 'Soft, fluffy bahulu roll with a sweet filling.', true),
+  ('Rainbow Cookies', 'Cookies', '± 60 pcs / jar', 29.00, 17.40, 15, 5, 'asset:rainbow_cookies', 'Colourful crunchy cookies, about 60 pieces per jar.', true),
+  ('Belinja Flakes', 'Cookies', '± 40 pcs / jar', 30.00, 18.00, 15, 5, 'asset:belinja_flakes', 'Crunchy flakes with dried fruit, about 40 pieces per jar.', true),
+  ('Tart Sepit', 'Cookies', '± 40 pcs / jar', 29.00, 17.40, 15, 5, 'asset:tart_sepit', 'Classic pineapple tart, about 40 pieces per jar.', true),
+  ('Almond Double Choc', 'Cookies', '± 40 pcs / jar', 30.00, 18.00, 15, 5, 'asset:almond_double_choc', 'Double chocolate cookies with almond, about 40 pieces per jar.', true),
+  ('Pineapple Cheese Bar', 'Cookies', '± 40 pcs / jar', 30.00, 18.00, 15, 5, 'asset:pineapple_cheese_bar', 'Pineapple and cheese bars, about 40 pieces per jar.', true),
+  ('Popia Cheese', 'Snacks', '1 pack', 0.00, 0.00, 0, 5, 'asset:popia_cheese', 'Price to be confirmed by Boss Botak.', false),
+  ('Popia Kacang Tumbuk', 'Snacks', '1 pack', 0.00, 0.00, 0, 5, 'asset:popia_kacang', 'Price to be confirmed by Boss Botak.', false),
+  ('Kek Kukus Buah', 'Cakes', '1 pack', 0.00, 0.00, 0, 5, 'asset:kek_kukus', 'Price to be confirmed by Boss Botak.', false),
+  ('Stick Oreo', 'Cookies', '1 pack', 0.00, 0.00, 0, 5, 'asset:stick_oreo', 'Price to be confirmed by Boss Botak.', false),
+  ('Stick Nestum', 'Cookies', '1 pack', 0.00, 0.00, 0, 5, 'asset:stick_nestum', 'Price to be confirmed by Boss Botak.', false),
+  ('Stick Almond', 'Cookies', '1 pack', 0.00, 0.00, 0, 5, 'asset:stick_almond', 'Price to be confirmed by Boss Botak.', false),
+  ('Stick Strawberry', 'Cookies', '1 pack', 0.00, 0.00, 0, 5, 'asset:stick_strawberry', 'Price to be confirmed by Boss Botak.', false),
+  ('Rempeyek Mini Mix', 'Snacks', '1 pack', 0.00, 0.00, 0, 5, 'asset:rempeyek', 'Price to be confirmed by Boss Botak.', false),
+  ('Bangkit Santan', 'Cookies', '1 pack', 0.00, 0.00, 0, 5, 'asset:bangkit', 'Price to be confirmed by Boss Botak.', false),
+  ('Kerepek Pisang Tanduk', 'Snacks', '1 pack', 0.00, 0.00, 0, 5, 'asset:kerepek_pisang', 'Price to be confirmed by Boss Botak.', false),
+  ('Almond Beryls Crunchy', 'Cookies', '1 pack', 0.00, 0.00, 0, 5, 'asset:almond_beryls', 'Price to be confirmed by Boss Botak.', false),
+  ('Kerepek Gunting Berempah', 'Snacks', '1 pack', 0.00, 0.00, 0, 5, 'asset:kerepek_gunting', 'Price to be confirmed by Boss Botak.', false)
+) as v(name, category, unit, price, cost, stock, low_stock_threshold, image_url, description, is_active)
 where not exists (select 1 from public.products);
 
 -- ------------------------------------------------- make the owner an admin

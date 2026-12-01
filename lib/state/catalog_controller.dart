@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../config/shop_config.dart';
 import '../core/analytics.dart';
 import '../data/backend.dart';
 import '../data/local_cache.dart';
@@ -35,7 +36,7 @@ class CatalogController extends ChangeNotifier {
     if (_products.isEmpty) _products = cache.loadProducts();
     notifyListeners();
     try {
-      _products = await backend.fetchProducts(includeInactive: includeInactive);
+      _products = _menuOrder(await backend.fetchProducts(includeInactive: includeInactive));
       _offline = false;
       await cache.saveProducts(_products.where((p) => p.isActive).toList());
     } on AppException catch (e) {
@@ -48,6 +49,19 @@ class CatalogController extends ChangeNotifier {
   }
 
   Future<void> refresh() => load(includeInactive: _includeInactive);
+
+  /// Signature items first (Otak-Otak, Pepes, Combo), then the rest by category.
+  static List<Product> _menuOrder(List<Product> list) {
+    int rank(Product p) {
+      final i = ShopConfig.productCategories.indexOf(p.category);
+      return i < 0 ? ShopConfig.productCategories.length : i;
+    }
+
+    return [...list]..sort((a, b) {
+        final r = rank(a).compareTo(rank(b));
+        return r != 0 ? r : a.name.compareTo(b.name);
+      });
+  }
 
   Future<Product> save(Product product) async {
     final saved = await backend.saveProduct(product);

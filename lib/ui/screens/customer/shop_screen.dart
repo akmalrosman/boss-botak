@@ -101,7 +101,7 @@ class _ShopScreenState extends State<ShopScreen> {
           SliverToBoxAdapter(
             child: SectionHeader(
               _query.isNotEmpty ? 'Results' : (_category ?? 'Our menu'),
-              subtitle: '${products.length} item${products.length == 1 ? '' : 's'} · frozen, ready to cook',
+              subtitle: '${products.length} item${products.length == 1 ? '' : 's'}',
             ),
           ),
           if (catalog.loading && catalog.products.isEmpty)
@@ -286,7 +286,7 @@ class _SearchFieldState extends State<_SearchField> {
         },
         textInputAction: TextInputAction.search,
         decoration: InputDecoration(
-          hintText: 'Search otak-otak, pepes...',
+          hintText: 'Search otak-otak, pepes, cookies...',
           prefixIcon: const Icon(Icons.search),
           suffixIcon: widget.controller.text.isEmpty
               ? null

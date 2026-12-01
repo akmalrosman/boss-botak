@@ -45,9 +45,20 @@ void main() {
     expect(after.stock, before.stock - 3);
   });
 
-  test('catalogue has exactly three products and pepes ayam is RM0.50 each', () async {
-    final products = await backend.fetchProducts();
-    expect(products.map((p) => p.name).toSet(), {'Otak-Otak', 'Pepes Ayam', 'Combo Set'});
+  test('menu: one otak-otak, one pepes (RM0.50 each), new items, unpriced ones hidden', () async {
+    final products = await backend.fetchProducts(); // what customers see
+    final names = products.map((p) => p.name).toSet();
+    expect(names, {
+      'Otak-Otak Ikan Original', 'Pepes Ayam', 'Combo Set', 'Pisang Salai',
+      'Bahulu Gulung Sedap', 'Rainbow Cookies', 'Belinja Flakes', 'Tart Sepit',
+      'Almond Double Choc', 'Pineapple Cheese Bar',
+    });
+    expect(products.where((p) => p.category == 'Pepes'), hasLength(1));
+    expect(products.where((p) => p.category == 'Otak-Otak'), hasLength(1));
+    expect(products.every((p) => p.price > 0), isTrue);
+    await backend.signIn(email: DemoSeed.adminEmail, password: DemoSeed.adminPassword);
+    final all = await backend.fetchProducts(includeInactive: true);
+    expect(all.where((p) => !p.isActive), hasLength(12)); // side products, price TBC
     final pepes = products.firstWhere((p) => p.name == 'Pepes Ayam');
     expect(pepes.price, 0.5);
     expect(pepes.unit, '1 pc');

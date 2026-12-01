@@ -25,7 +25,7 @@ class DemoBackend implements Backend {
   }
 
   final LocalCache _cache;
-  static const _dbKey = 'demo.db.v2'; // v2: three-product catalogue
+  static const _dbKey = 'demo.db.v3'; // v3: full Boss Botak menu
   final _rnd = Random();
 
   late List<Map<String, dynamic>> _users; // AppUser map + salt + hash

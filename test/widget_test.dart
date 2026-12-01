@@ -78,11 +78,11 @@ void main() {
 
     expect(find.text('Hi, Aisyah!'), findsOneWidget);
     expect(find.text('Our menu'), findsOneWidget);
-    await tester.scrollUntilVisible(find.byTooltip('Add Otak-Otak to cart'), 200,
+    await tester.scrollUntilVisible(find.byTooltip('Add Otak-Otak Ikan Original to cart'), 200,
         scrollable: find.byType(Scrollable).first);
-    await tester.ensureVisible(find.byTooltip('Add Otak-Otak to cart'));
+    await tester.ensureVisible(find.byTooltip('Add Otak-Otak Ikan Original to cart'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Add Otak-Otak to cart'));
+    await tester.tap(find.byTooltip('Add Otak-Otak Ikan Original to cart'));
     await tester.pumpAndSettle();
     // The + button turns into a quantity control and the floating cart bar appears.
     expect(find.text('1 item'), findsOneWidget);

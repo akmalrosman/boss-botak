@@ -14,9 +14,28 @@ class ProductImage extends StatelessWidget {
   final BoxFit fit;
 
   static const bundled = {
-    'otak_otak': 'Otak-otak',
-    'pepes': 'Pepes',
-    'combo': 'Combo',
+    'otak_otak': 'Otak-Otak Ikan Original',
+    'pepes': 'Pepes Ayam',
+    'combo': 'Combo Set',
+    'pisang_salai': 'Pisang Salai',
+    'bahulu_gulung': 'Bahulu Gulung Sedap',
+    'rainbow_cookies': 'Rainbow Cookies',
+    'belinja_flakes': 'Belinja Flakes',
+    'tart_sepit': 'Tart Sepit',
+    'almond_double_choc': 'Almond Double Choc',
+    'pineapple_cheese_bar': 'Pineapple Cheese Bar',
+    'popia_cheese': 'Popia Cheese',
+    'popia_kacang': 'Popia Kacang Tumbuk',
+    'kek_kukus': 'Kek Kukus Buah',
+    'stick_oreo': 'Stick Oreo',
+    'stick_nestum': 'Stick Nestum',
+    'stick_almond': 'Stick Almond',
+    'stick_strawberry': 'Stick Strawberry',
+    'rempeyek': 'Rempeyek Mini Mix',
+    'bangkit': 'Bangkit Santan',
+    'kerepek_pisang': 'Kerepek Pisang Tanduk',
+    'almond_beryls': 'Almond Beryls Crunchy',
+    'kerepek_gunting': 'Kerepek Gunting Berempah',
   };
 
   static String assetPath(String name) => 'assets/images/$name.jpg';

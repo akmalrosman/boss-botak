@@ -15,7 +15,17 @@ class ShopConfig {
   static const double shopLng = 102.9325;
   static const String shopAddress = 'Batu Pahat, Johor';
 
-  static const List<String> productCategories = ['Otak-Otak', 'Pepes', 'Combo'];
+  static const List<String> productCategories = [
+    'Otak-Otak',
+    'Pepes',
+    'Combo',
+    'Cakes',
+    'Cookies',
+    'Snacks',
+  ];
+
+  /// Frozen items: shown with the "keep frozen / cook from frozen" tips.
+  static const Set<String> frozenCategories = {'Otak-Otak', 'Pepes', 'Combo'};
 
   static const List<String> expenseCategories = [
     'Ingredients',
