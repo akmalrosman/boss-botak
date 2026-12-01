@@ -195,9 +195,6 @@ class Order {
   int get itemCount => items.fold(0, (sum, i) => sum + i.quantity);
   double get costOfGoods => items.fold(0.0, (sum, i) => sum + i.lineCost);
 
-  /// Product revenue after discount (delivery fee excluded).
-  double get netProductSales => subtotal - discount;
-
   Order copyWith({
     OrderStatus? status,
     PaymentStatus? paymentStatus,

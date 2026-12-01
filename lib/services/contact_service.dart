@@ -23,8 +23,6 @@ class ContactService {
   Future<void> openMap(double lat, double lng) => _open(Uri.https(
       'www.google.com', '/maps/search/', {'api': '1', 'query': '$lat,$lng'}));
 
-  Future<void> openUrl(Uri uri) => _open(uri);
-
   Future<void> _open(Uri uri) async {
     final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!ok) throw const AppException('No app found to open this link.');
